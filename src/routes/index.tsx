@@ -83,7 +83,7 @@ function HomePage() {
       <Card className="w-full max-w-md border-slate-800 bg-slate-900">
         <div className="mb-2 text-center">
           <h1 className="text-2xl font-bold text-amber-400">
-            Lorcana Lore Counter
+            Desktop Lorcana Lore Counter
           </h1>
           <p className="text-sm text-slate-400">
             {search.code
@@ -157,7 +157,7 @@ function HomePage() {
                   <option value="4">4 graczy (Multiplayer)</option>
                 </Select>
               </div>
-              <Button type="submit" color="success" className="mt-2">
+              <Button type="submit" color="indigo" className="mt-2">
                 Utwórz i dołącz
               </Button>
             </form>

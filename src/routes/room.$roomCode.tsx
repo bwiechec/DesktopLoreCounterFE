@@ -87,7 +87,7 @@ function RoomRoutePage() {
             </Badge>
           </NavbarBrand>
           <Button size="xs" color="dark" onClick={copyCode} title="Kopiuj kod">
-            <HiClipboardCopy className="h-4 w-4" />
+            Skopiuj kod <HiClipboardCopy className="ml-1 h-4 w-4" />
           </Button>
         </div>
 

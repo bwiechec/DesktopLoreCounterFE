@@ -1,4 +1,5 @@
 import { Button, Card } from "flowbite-react";
+import { useEffect } from "react";
 import { HiMinus, HiPlus } from "react-icons/hi";
 
 export interface LorePanelProps {
@@ -15,6 +16,24 @@ export function LorePanel({
   onChange,
 }: LorePanelProps) {
   const isWinner = lore >= 20;
+
+  useEffect(() => {
+    if (isOpponent) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowUp" || event.key === "ArrowRight") {
+        onChange?.(1);
+      } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
+        onChange?.(-1);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onChange, isOpponent]);
 
   return (
     <Card
