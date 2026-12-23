@@ -65,8 +65,11 @@ function RoomRoutePage() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-slate-950 text-white">
-      <Navbar fluid className="border-b border-slate-800 bg-slate-900">
+    <div className="flex min-h-screen flex-col bg-slate-950 text-white">
+      <Navbar
+        fluid
+        className="border-b border-slate-800 bg-slate-900 [&>div]:gap-3"
+      >
         <div className="flex items-center gap-3">
           <Button
             size="xs"
