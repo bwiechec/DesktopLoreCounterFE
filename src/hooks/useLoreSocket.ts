@@ -1,14 +1,15 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type {
+  BestOfFormat,
   ClientWsMessage,
+  CoinFlipResult,
   ConnectionStatus,
+  MatchState,
   Player,
   ServerWsMessage,
 } from "../types/lore";
 
 const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:8080";
-
-console.log("WebSocket URL:", WS_URL);
 
 interface UseLoreSocketParams {
   roomCode: string;
@@ -19,12 +20,17 @@ interface UseLoreSocketParams {
 }
 
 interface UseLoreSocketResult {
-  me: { id?: string; name: string; lore: number };
+  me: { id?: string; name: string; lore: number; connected?: boolean };
   opponents: Player[];
   status: ConnectionStatus;
   error: string | null;
+  coinFlip: CoinFlipResult | null;
+  match: MatchState;
   updateMyLore: (delta: number) => void;
   resetGame: () => void;
+  flipCoin: () => void;
+  setBestOf: (bestOf: BestOfFormat) => void;
+  toggleWin: (playerId: string) => void;
 }
 
 export function useLoreSocket({
@@ -38,6 +44,8 @@ export function useLoreSocket({
   const [myId, setMyId] = useState<string | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("CONNECTING");
   const [error, setError] = useState<string | null>(null);
+  const [coinFlip, setCoinFlip] = useState<CoinFlipResult | null>(null);
+  const [match, setMatch] = useState<MatchState>({ bestOf: 1, wins: {} });
 
   const wsRef = useRef<WebSocket | null>(null);
   const onJoinedRef = useRef(onJoined);
@@ -84,10 +92,15 @@ export function useLoreSocket({
           case "ROOM_JOINED":
             setMyId(data.playerId);
             setPlayers(data.players);
+            if (data.match) setMatch(data.match);
             onJoinedRef.current?.();
             break;
           case "ROOM_STATE":
             setPlayers(data.players);
+            if (data.match) setMatch(data.match);
+            break;
+          case "COIN_FLIPPED":
+            setCoinFlip(data.result);
             break;
           case "ERROR":
             setError(data.message);
@@ -135,11 +148,44 @@ export function useLoreSocket({
     sendMessage({ type: "RESET_GAME", roomCode });
   }, [roomCode, sendMessage]);
 
+  const flipCoin = useCallback(() => {
+    sendMessage({ type: "FLIP_COIN", roomCode });
+  }, [roomCode, sendMessage]);
+
+  const setBestOf = useCallback(
+    (bestOf: BestOfFormat) => {
+      setMatch((prev) => ({ ...prev, bestOf }));
+      sendMessage({ type: "SET_BEST_OF", roomCode, bestOf });
+    },
+    [roomCode, sendMessage],
+  );
+
+  const toggleWin = useCallback(
+    (playerId: string) => {
+      sendMessage({ type: "TOGGLE_WIN", roomCode, playerId });
+    },
+    [roomCode, sendMessage],
+  );
+
   const me = players.find((p) => p.id === myId) ?? {
+    id: myId ?? undefined,
     name: playerName ?? "Gracz",
     lore: 0,
+    connected: status === "CONNECTED",
   };
   const opponents = players.filter((p) => p.id !== myId);
 
-  return { me, opponents, status, error, updateMyLore, resetGame };
+  return {
+    me,
+    opponents,
+    status,
+    error,
+    coinFlip,
+    match,
+    updateMyLore,
+    resetGame,
+    flipCoin,
+    setBestOf,
+    toggleWin,
+  };
 }

@@ -1,12 +1,18 @@
 import { Button, Card } from "flowbite-react";
 import { useEffect } from "react";
 import { HiMinus, HiPlus } from "react-icons/hi";
+import type { BestOfFormat } from "../types/lore";
+import { WinStars } from "./WinStars";
 
 export interface LorePanelProps {
   title: string;
   lore: number;
   isOpponent?: boolean;
   onChange?: (delta: number) => void;
+  bestOf?: BestOfFormat;
+  wins?: number;
+  interactiveStars?: boolean;
+  onToggleWin?: () => void;
 }
 
 export function LorePanel({
@@ -14,6 +20,10 @@ export function LorePanel({
   lore,
   isOpponent = false,
   onChange,
+  bestOf = 1,
+  wins = 0,
+  interactiveStars = false,
+  onToggleWin,
 }: LorePanelProps) {
   const isWinner = lore >= 20;
 
@@ -23,8 +33,11 @@ export function LorePanel({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "ArrowUp" || event.key === "ArrowRight") {
         onChange?.(1);
-      } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
         onChange?.(-1);
+        return;
       }
     };
 
@@ -43,16 +56,26 @@ export function LorePanel({
           : "border-indigo-500/30 bg-slate-900 text-white"
       } ${isWinner ? "ring-4 ring-amber-400" : ""}`}
     >
-      <div className="text-center">
-        <h2
-          className={`text-xl font-bold tracking-widest uppercase ${
-            isOpponent ? "text-rose-400" : "text-indigo-400"
-          }`}
-        >
-          {title}
-        </h2>
+      <div className="flex w-full flex-col items-center gap-2 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <h2
+            className={`text-xl font-bold tracking-widest uppercase ${
+              isOpponent ? "text-rose-400" : "text-indigo-400"
+            }`}
+          >
+            {title}
+          </h2>
+          {bestOf > 1 && (
+            <WinStars
+              bestOf={bestOf}
+              wins={wins}
+              interactive={interactiveStars}
+              onToggle={onToggleWin}
+            />
+          )}
+        </div>
         {isWinner && (
-          <span className="mt-1 inline-block rounded bg-amber-400/20 px-2 py-0.5 text-xs font-semibold text-amber-300">
+          <span className="inline-block rounded bg-amber-400/20 px-2 py-0.5 text-xs font-semibold text-amber-300">
             ZWYCIĘSTWO!
           </span>
         )}
